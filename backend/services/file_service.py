@@ -16,8 +16,6 @@ UPLOADS_DIR = Path("uploads")
 UPLOADS_DIR.mkdir(exist_ok=True)
 
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
-ALLOWED_EXTENSIONS = {".py", ".ipynb", ".csv", ".xlsx", ".txt", ".json"}
-
 
 async def save_upload(file: UploadFile) -> Dict[str, Any]:
     """
@@ -33,11 +31,6 @@ async def save_upload(file: UploadFile) -> Dict[str, Any]:
         ValueError: If the file type is not allowed or file is too large.
     """
     ext = Path(file.filename or "").suffix.lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        raise ValueError(
-            f"File type '{ext}' not allowed. "
-            f"Allowed: {', '.join(ALLOWED_EXTENSIONS)}"
-        )
 
     file_id = uuid.uuid4().hex
     dest_dir = UPLOADS_DIR / file_id

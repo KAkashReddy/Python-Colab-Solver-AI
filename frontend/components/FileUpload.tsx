@@ -51,12 +51,6 @@ export default function FileUpload({ files, onFilesAdded, onFileRemove }: FileUp
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: {
-            "text/x-python": [".py"], "application/x-ipynb+json": [".ipynb"],
-            "text/csv": [".csv"],
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
-            "text/plain": [".txt"], "application/json": [".json"],
-        },
         multiple: true,
     });
 
@@ -70,7 +64,7 @@ export default function FileUpload({ files, onFilesAdded, onFileRemove }: FileUp
                     {isDragActive ? "Drop files…" : "Drag files here or click to browse"}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-4)" }}>
-                    .py · .ipynb · .csv · .xlsx · .txt · .json — max 10MB
+                    Any file type — max 10MB
                 </div>
             </div>
 
