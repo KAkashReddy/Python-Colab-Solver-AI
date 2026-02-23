@@ -64,28 +64,29 @@ export default function Home() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
-  /* Load sessions */
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem("sessions");
-      if (s) {
-        const arr = JSON.parse(s).map((x: any) => ({ ...x, timestamp: new Date(x.timestamp) }));
-        setSessions(arr);
-        if (arr.length) { setActiveId(arr[0].id); }
-        else newChat();
-      } else newChat();
-    } catch { newChat(); }
-  }, []);
-
-  useEffect(() => {
-    if (sessions.length) localStorage.setItem("sessions", JSON.stringify(sessions));
-  }, [sessions]);
-
   const newChat = useCallback(() => {
     const s: ChatSession = { id: uid(), title: "New chat", timestamp: new Date() };
     setSessions(p => [s, ...p]);
     setActiveId(s.id); setMessages([]); setFiles([]); setShowFiles(false);
   }, []);
+
+  /* Load sessions */
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem("sessions");
+      if (s) {
+        const raw = JSON.parse(s) as ChatSession[];
+        const arr = raw.map((x) => ({ ...x, timestamp: new Date(x.timestamp) }));
+        setSessions(arr);
+        if (arr.length) { setActiveId(arr[0].id); }
+        else newChat();
+      } else newChat();
+    } catch { newChat(); }
+  }, [newChat]);
+
+  useEffect(() => {
+    if (sessions.length) localStorage.setItem("sessions", JSON.stringify(sessions));
+  }, [sessions]);
 
   const delSession = (id: string) => {
     setSessions(p => p.filter(s => s.id !== id));

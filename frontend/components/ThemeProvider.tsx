@@ -1,34 +1,33 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState, useLayoutEffect } from "react";
 
 type Theme = "light" | "dark";
 const Ctx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "light", toggle: () => { } });
 
+function getInitialTheme(): Theme {
+    if (typeof window === "undefined") return "light";
+    const saved = window.localStorage.getItem("theme") as Theme | null;
+    const valid: Theme[] = ["light", "dark"];
+    const t = valid.includes(saved as Theme) ? (saved as Theme) : "light";
+    return t;
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const [theme, setTheme] = useState<Theme>("light");
-    const [mounted, setMounted] = useState(false);
+    const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
-    useEffect(() => {
-        setMounted(true);
-        // Migrate from old "light"/"dark" theme key; default to "light"
-        const saved = localStorage.getItem("theme") as Theme | null;
-        const valid: Theme[] = ["light", "dark"];
-        const t = valid.includes(saved as Theme) ? (saved as Theme) : "light";
-        setTheme(t);
-        // Remove old "light" class from old theme system
-        document.documentElement.classList.remove("light");
-        document.documentElement.classList.toggle("dark", t === "dark");
-    }, []);
+    const toggle = () => {
+        setTheme(prev => (prev === "light" ? "dark" : "light"));
+    };
 
-    useEffect(() => {
-        if (!mounted) return;
-        document.documentElement.classList.remove("light");
-        document.documentElement.classList.toggle("dark", theme === "dark");
-        localStorage.setItem("theme", theme);
-    }, [theme, mounted]);
+    useLayoutEffect(() => {
+        const root = window.document.documentElement;
+        root.classList.toggle("dark", theme === "dark");
+        root.classList.toggle("light", theme === "light");
+        window.localStorage.setItem("theme", theme);
+    }, [theme]);
 
     return (
-        <Ctx.Provider value={{ theme, toggle: () => setTheme(t => t === "light" ? "dark" : "light") }}>
+        <Ctx.Provider value={{ theme, toggle }}>
             {children}
         </Ctx.Provider>
     );

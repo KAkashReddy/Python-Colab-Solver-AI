@@ -12,8 +12,8 @@ if not exist ".env" (
     exit /b 1
 )
 
-echo Backend starting at http://localhost:8000
-echo API docs at http://localhost:8000/docs
+echo Backend starting at http://localhost:8080
+echo API docs at http://localhost:8080/docs
 echo.
-python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn main:app --host 0.0.0.0 --port 8080
 pause

@@ -24,10 +24,15 @@ export default function ColabModal({ title, cells, onClose }: ColabModalProps) {
                 body: JSON.stringify({ title, cells }),
             });
             const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
+            const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url; a.download = "colab_output.ipynb"; a.click();
-            URL.revokeObjectURL(url);
+            a.style.display = "none";
+            a.href = url;
+            a.download = "colab_output.ipynb";
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
         } catch { alert("Download failed."); }
     };
 

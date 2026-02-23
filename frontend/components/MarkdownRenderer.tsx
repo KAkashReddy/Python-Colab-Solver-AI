@@ -1,4 +1,5 @@
 "use client";
+import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import CodeBlock from "./CodeBlock";
@@ -14,7 +15,7 @@ export default function MarkdownRenderer({ content, uploadedFiles = {} }: Markdo
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                    code({ node, className, children, ...props }: any) {
+                    code({ className, children, ...props }) {
                         const inline = !className;
                         const match = /language-(\w+)/.exec(className || "");
                         const lang = match ? match[1] : "text";
@@ -29,7 +30,7 @@ export default function MarkdownRenderer({ content, uploadedFiles = {} }: Markdo
                             />
                         );
                     },
-                    pre({ children }: any) {
+                    pre({ children }: { children?: React.ReactNode }) {
                         return <>{children}</>;
                     },
                 }}
